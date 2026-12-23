@@ -1,0 +1,80 @@
+<h1>Socios</h1>
+
+@if (ficha(); as f) {
+  <section class="tarjeta">
+    <div class="titulo-ficha">
+      <h2>
+        {{ f.nombre }} <small>código {{ f.codigo }}</small>
+      </h2>
+      <a routerLink="/socios">Cerrar ficha</a>
+    </div>
+    <dl class="ficha">
+      <div>
+        <dt>Plan</dt>
+        <dd>{{ f.plan }}</dd>
+      </div>
+      <div>
+        <dt>{{ f.vencido ? 'Venció el' : 'Vence el' }}</dt>
+        <dd [class.alerta]="f.vencido">{{ f.venceEl | date: 'd MMM y' }}</dd>
+      </div>
+      <div>
+        <dt>Días sin venir</dt>
+        <dd>{{ f.diasSinVenir }}</dd>
+      </div>
+      <div>
+        <dt>Visitas en 4 semanas</dt>
+        <dd>{{ f.visitas4Semanas }}</dd>
+      </div>
+      <div>
+        <dt>Riesgo</dt>
+        <dd><app-etiqueta-riesgo [probabilidad]="f.probabilidadAbandono" /></dd>
+      </div>
+    </dl>
+    <h3>Últimas entradas</h3>
+    <ul class="visitas">
+      @for (v of f.visitas.slice(0, 12); track v.id) {
+        <li>{{ v.fecha | date: 'EEE d MMM, HH:mm' }}</li>
+      } @empty {
+        <li>Sin entradas en los últimos 30 días.</li>
+      }
+    </ul>
+  </section>
+} @else if (codigo()) {
+  <p class="aviso">No existe un socio con el código {{ codigo() }}.</p>
+}
+
+<label class="buscador">
+  Buscar por nombre o código
+  <input type="search" [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+</label>
+
+<div class="tarjeta tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Nombre</th>
+        <th>Plan</th>
+        <th>Última visita</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of lista(); track s.codigo) {
+        <tr>
+          <td>{{ s.codigo }}</td>
+          <td>
+            <a [routerLink]="['/socios', s.codigo]">{{ s.nombre }}</a>
+          </td>
+          <td>{{ s.plan }}</td>
+          <td>{{ s.ultimaVisita | date: 'd MMM' }}</td>
+          <td>{{ s.activo ? 'Activo' : 'Dejó de venir' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">No se encontraron socios.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

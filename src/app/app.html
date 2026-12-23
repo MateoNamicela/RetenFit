@@ -1,0 +1,15 @@
+<nav aria-label="Menú principal">
+  <div class="marca">
+    <strong>RetenFit</strong>
+    <span>Que tus socios no se vayan</span>
+  </div>
+  @for (m of menu; track m.ruta) {
+    <a [routerLink]="m.ruta" routerLinkActive="activo">{{ m.texto }}</a>
+  }
+</nav>
+<main>
+  @if (esDePrueba) {
+    <p class="prueba">Datos de prueba: ningún socio es real.</p>
+  }
+  <router-outlet />
+</main>

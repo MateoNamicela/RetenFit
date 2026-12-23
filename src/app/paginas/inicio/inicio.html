@@ -1,0 +1,31 @@
+<h1>Inicio</h1>
+
+<div class="cifras">
+  <a class="cifra" routerLink="/socios">
+    <strong>{{ resumen().activos }}</strong>
+    <span>Socios activos (últimos 30 días)</span>
+  </a>
+  <a class="cifra destacada" routerLink="/riesgo">
+    <strong>{{ resumen().alto }}</strong>
+    <span>Con riesgo alto de irse</span>
+  </a>
+  <a class="cifra" routerLink="/riesgo">
+    <strong>{{ resumen().medio }}</strong>
+    <span>Con riesgo medio</span>
+  </a>
+  <a class="cifra" routerLink="/ingresos">
+    <strong>{{ resumen().entradasHoy }}</strong>
+    <span>Entradas de hoy</span>
+  </a>
+</div>
+
+<div class="dos-columnas">
+  <section class="tarjeta">
+    <h2>Socios que vinieron cada mes</h2>
+    <app-grafica-barras [datos]="porMes()" />
+  </section>
+  <section class="tarjeta">
+    <h2>Socios nuevos que siguen viniendo</h2>
+    <app-grafica-linea [datos]="permanencia()" />
+  </section>
+</div>

@@ -1,0 +1,89 @@
+<h1>Socios en riesgo</h1>
+<p class="nota">
+  Socios activos con más probabilidad de no volver, del más urgente al menos urgente.
+</p>
+
+<div class="filtros">
+  @for (f of filtros; track f.valor) {
+    <button
+      type="button"
+      class="boton secundario"
+      [class.activo]="filtro() === f.valor"
+      [attr.aria-pressed]="filtro() === f.valor"
+      (click)="filtro.set(f.valor)"
+    >
+      {{ f.texto }}
+    </button>
+  }
+</div>
+
+@if (elegido(); as socio) {
+  <section class="tarjeta mensaje">
+    <h2>Mensaje para {{ socio.nombre }}</h2>
+    <textarea
+      rows="3"
+      aria-label="Texto del mensaje"
+      [value]="mensaje()"
+      (input)="mensaje.set($any($event.target).value)"
+    ></textarea>
+    @if (esDePrueba) {
+      <p class="nota">Modo de prueba: no se envía ningún mensaje real.</p>
+    }
+    @if (error()) {
+      <p class="aviso">{{ error() }}</p>
+    }
+    <div class="filtros">
+      <button
+        type="button"
+        class="boton"
+        [disabled]="enviando() || !mensaje().trim()"
+        (click)="enviar()"
+      >
+        Enviar
+      </button>
+      <button type="button" class="boton secundario" (click)="elegido.set(null)">Cancelar</button>
+    </div>
+  </section>
+}
+
+<div class="tarjeta tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Socio</th>
+        <th>Riesgo</th>
+        <th>Días sin venir</th>
+        <th>Visitas en 4 semanas</th>
+        <th>Plan</th>
+        <th>Mensaje</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of lista(); track s.codigo) {
+        <tr>
+          <td>
+            <a [routerLink]="['/socios', s.codigo]">{{ s.nombre }}</a>
+          </td>
+          <td><app-etiqueta-riesgo [probabilidad]="s.probabilidadAbandono" /></td>
+          <td>{{ s.diasSinVenir }}</td>
+          <td>{{ s.visitas4Semanas }}</td>
+          <td>{{ s.plan }}</td>
+          <td>
+            <button type="button" class="boton pequeno" (click)="escribir(s)">
+              Enviar mensaje
+            </button>
+            @if (s.mensajeEnviadoEl) {
+              <small class="enviado"
+                >Enviado el {{ s.mensajeEnviadoEl | date: 'd MMM, HH:mm' }}</small
+              >
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="6">No hay socios en riesgo con este filtro.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

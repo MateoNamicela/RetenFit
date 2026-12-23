@@ -1,0 +1,88 @@
+<h1>Ingresos</h1>
+
+<section class="tarjeta">
+  <h2>Registrar una entrada</h2>
+  <form class="registro" (submit)="registrar($event)">
+    <label>
+      Código del socio
+      <input
+        name="codigo"
+        list="socios"
+        autocomplete="off"
+        [value]="codigo()"
+        (input)="codigo.set($any($event.target).value)"
+      />
+    </label>
+    <datalist id="socios">
+      @for (s of opciones(); track s.codigo) {
+        <option [value]="s.codigo">{{ s.nombre }}</option>
+      }
+    </datalist>
+    <button type="submit" class="boton" [disabled]="guardando() || !codigo().trim()">
+      Registrar
+    </button>
+  </form>
+  <p
+    role="status"
+    [class.aviso]="resultado()?.alerta"
+    [class.exito]="resultado() && !resultado()!.alerta"
+  >
+    {{ resultado()?.texto }}
+  </p>
+</section>
+
+<div class="dos-columnas">
+  <section class="tarjeta tabla">
+    <h2>Últimas entradas</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Socio</th>
+          <th>Fecha y hora</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of recientes(); track i.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/socios', i.codigoSocio]">{{ i.nombre }}</a>
+            </td>
+            <td>{{ i.fecha | date: 'd MMM, HH:mm' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="2">Todavía no hay entradas.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <section class="tarjeta tabla">
+    <h2>Entraron con el plan vencido</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Socio</th>
+          <th>Entradas</th>
+          <th>Última</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of vencidos(); track v.codigo) {
+          <tr>
+            <td>
+              <a [routerLink]="['/socios', v.codigo]">{{ v.nombre }}</a>
+            </td>
+            <td>{{ v.veces }}</td>
+            <td>{{ v.ultima | date: 'd MMM' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3">Ninguno en los últimos 30 días.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</div>
